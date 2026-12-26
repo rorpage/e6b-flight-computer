@@ -101,6 +101,8 @@ jobs:
         uses: softprops/action-gh-release@v2
         with:
           tag_name: ${{ steps.build_tag.outputs.tag }}
+          # Without this, the tag goes on the newest commit in main, not the one built.
+          target_commitish: ${{ github.sha }}
           name: Build ${{ steps.build_tag.outputs.tag }}
           body_path: release-notes.md
           make_latest: false
