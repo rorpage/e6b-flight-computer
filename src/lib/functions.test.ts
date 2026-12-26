@@ -9,7 +9,7 @@ import { blankAircraft, computeWb, limitsAt, sampleAircraft } from './wb.ts';
 const near = (x: number, y: number, tol: number, m = '') => assert.ok(Math.abs(x - y) <= tol, `${m} ${x} is not within ${tol} of ${y}`);
 const SI = { speed: 'kmh', distance: 'km', altitude: 'm', temperature: 'f', pressure: 'hpa', volume: 'l', weight: 'kg', arm: 'cm' };
 
-// Expected values worked by hand or from standard references, not copied from program output.
+// Expected values calculated by hand or taken from standard references, not copied from program output.
 const EXPECTED: Record<string, [string, number, number][]> = {
   'pressure-altitude': [['pa', 1970, 10]],
   'density-altitude': [['da', 7800, 100], ['isa', 5.1, 0.1]],

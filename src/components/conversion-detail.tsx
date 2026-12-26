@@ -26,7 +26,7 @@ export function ConversionDetail({ conv }: { conv: Conversion }) {
             </View>
           );
         })}
-        {negative && <T color={c.error}>A negative amount does not make sense here.</T>}
+        {negative && <T color={c.error}>This value cannot be negative.</T>}
         {cur?.text ? <Button title="Clear all" onPress={() => update((s) => { const { [conv.id]: _drop, ...rest } = s.conversions; return { conversions: rest }; })} /> : null}
       </Card>
       <Card><T bold>How it works</T><T>{conv.note}</T></Card>

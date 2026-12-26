@@ -70,7 +70,7 @@ export function windComponents(runwayHeading: number, windDir: number, windSpeed
   const a = rad(windDir - runwayHeading);
   return { head: windSpeed * Math.cos(a), cross: windSpeed * Math.sin(a) };
 }
-/** Rule of thumb: the spread closes at 4.4 °F (2.44 °C) per 1,000 ft. */
+/** Common estimate: the temperature and dew point get closer by 4.4 °F (2.44 °C) per 1,000 ft. */
 export const cloudBase = (elev: number, temp: number, dew: number) => elev + ((temp - dew) / (4.4 / 1.8)) * 1000;
 /** Standard lapse rate, 1.98 °C per 1,000 ft. */
 export const freezingLevel = (elev: number, temp: number) => elev + temp / LAPSE;

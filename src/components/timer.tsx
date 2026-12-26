@@ -24,7 +24,7 @@ export function TimerCard() {
       <Heading>Timer</Heading>
       <Segmented label="Timer type" value={t.mode} options={[{ id: 'down', label: 'Count down' }, { id: 'up', label: 'Count up' }]} onChange={(mode) => set({ mode, elapsed: 0, startedAt: null })} />
       <T size={57} color={done ? c.error : c.onSurface} style={{ textAlign: 'center', fontVariant: ['tabular-nums'] }} accessibilityRole="timer">{formatTime(secs / 3600)}</T>
-      {done && <T bold color={c.error} style={{ textAlign: 'center' }}>Time is up. The clock now shows the time since zero.</T>}
+      {done && <T bold color={c.error} style={{ textAlign: 'center' }}>The countdown has ended. The timer now shows the time since it reached zero.</T>}
       {t.mode === 'down' && idle && (
         <>
           <View style={{ flexDirection: 'row', gap: 6 }}>

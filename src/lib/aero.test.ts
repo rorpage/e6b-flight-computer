@@ -19,9 +19,9 @@ test('altitudes', () => {
 });
 test('airspeeds', () => {
   near(a.casToMach(250, 0), 250 / 661.4788, 1e-6);
-  // EAS / sqrt(sigma) = 290.9 kt, less about 2 kt of compressibility correction
+  // EAS / sqrt(sigma) = 290.9 kt, minus about 2 kt for the compressibility correction
   near(a.casToMach(250, 10000) * a.speedOfSound(-4.81), 288.8, 0.5);
-  near(a.casToMach(280, 35000), 0.8215, 0.0005); // worked by hand from the isentropic equations
+  near(a.casToMach(280, 35000), 0.8215, 0.0005); // calculated by hand from the isentropic equations
   for (const m of [0.1, 0.5, 0.85]) near(a.casToMach(a.machToCas(m, 30000), 30000), m, 1e-9);
 });
 test('wind triangle', () => {

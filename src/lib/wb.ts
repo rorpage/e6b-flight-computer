@@ -121,7 +121,7 @@ export function computeWb(ac: Aircraft, p: UnitPrefs): WbResult {
     const problems: string[] = [];
     if (max !== null && weight > max + 1e-6) problems.push('Over maximum weight');
     const lim = limitsAt(env, weight);
-    if (env.length && !lim) problems.push('Heavier than the CG limits cover');
+    if (env.length && !lim) problems.push('Weight is above the highest CG limit row');
     if (lim && cg < lim.fwd - 1e-6) problems.push('CG is forward of the limit');
     if (lim && cg > lim.aft + 1e-6) problems.push('CG is aft of the limit');
     return { label, weight, moment, cg, max, problems };
