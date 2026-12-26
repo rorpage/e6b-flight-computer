@@ -86,6 +86,10 @@ in this repo.
   `package.json` before using an Expo API.
 - Add packages with `npx expo install <package>` so that the version matches the
   SDK. New packages must support both Android and iOS.
+- Keep `react-native-worklets`, `react-native-reanimated`, and
+  `react-native-gesture-handler` in `package.json`, even though the app does not
+  import them. Expo Router needs them, and without these pins npm installs newer
+  versions that break the Android build.
 - Never commit or hand-edit `android/` or `ios/`. They are generated. Change
   native settings in `app.json`.
 - Do not change the Android package name in `app.json`. Existing installs would
