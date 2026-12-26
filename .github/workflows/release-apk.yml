@@ -1,0 +1,116 @@
+name: Release APK
+
+on:
+  push:
+    branches:
+      - main
+  workflow_dispatch:
+
+# One release at a time, so an older build cannot replace a newer one.
+concurrency:
+  group: release-apk
+
+jobs:
+  build-release-apk:
+    name: Build Release APK
+    runs-on: ubuntu-latest
+    permissions:
+      contents: write
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+        with:
+          fetch-depth: 0
+
+      - name: Set up Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: npm
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Test
+        run: npm test
+
+      - name: Set up JDK 17
+        uses: actions/setup-java@v4
+        with:
+          java-version: 17
+          distribution: temurin
+
+      - name: Cache Gradle
+        uses: actions/cache@v4
+        with:
+          path: |
+            ~/.gradle/caches
+            ~/.gradle/wrapper
+          key: gradle-${{ hashFiles('package-lock.json', 'app.json') }}
+          restore-keys: gradle-
+
+      - name: Generate Android project
+        run: npx expo prebuild --platform android --no-install
+
+      - name: Build release APK
+        working-directory: android
+        run: ./gradlew assembleRelease --no-daemon -PreactNativeArchitectures=arm64-v8a,armeabi-v7a
+
+      - name: Name the APK
+        run: cp android/app/build/outputs/apk/release/app-release.apk e6b-flight-computer.apk
+
+      - name: Generate release notes
+        run: |
+          git fetch origin --tags --quiet
+          # Compare against the newest earlier dated release (YYYY-MM-DD-<sha>).
+          # The latest-apk tag is not used because publishing does not move it.
+          PREV_SHA=""
+          for tag in $(git tag --list '[0-9][0-9][0-9][0-9]-[0-9][0-9]-[0-9][0-9]-*' --sort=-committerdate); do
+            tag_sha=$(git rev-list -n 1 "$tag")
+            if [ "$tag_sha" != "${{ github.sha }}" ] &&
+              git merge-base --is-ancestor "$tag_sha" "${{ github.sha }}"; then
+              PREV_SHA=$tag_sha
+              break
+            fi
+          done
+          {
+            echo "Automated build from \`${{ github.sha }}\`."
+            echo
+            echo "### Changes since last release"
+            if [ -n "$PREV_SHA" ] && [ "$PREV_SHA" != "${{ github.sha }}" ]; then
+              git log "$PREV_SHA"..${{ github.sha }} --first-parent --pretty=tformat:"%H%x09%s" |
+              while IFS=$'\t' read -r hash subject; do
+                short=$(git rev-parse --short "$hash")
+                if [[ "$subject" == "Merge pull request"* ]]; then
+                  title=$(git show -s --format=%b "$hash" < /dev/null | sed -n '1p')
+                  echo "- ${title:-$subject} ($short)"
+                else
+                  echo "- $subject ($short)"
+                fi
+              done
+            else
+              echo "- Initial release"
+            fi
+          } > release-notes.md
+
+      - name: Set build tag
+        id: build_tag
+        run: echo "tag=$(date -u +%Y-%m-%d)-${GITHUB_SHA::7}" >> "$GITHUB_OUTPUT"
+
+      - name: Publish dated release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: ${{ steps.build_tag.outputs.tag }}
+          name: Build ${{ steps.build_tag.outputs.tag }}
+          body_path: release-notes.md
+          make_latest: false
+          files: e6b-flight-computer.apk
+
+      - name: Publish rolling latest-apk release
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: latest-apk
+          name: Latest build
+          body_path: release-notes.md
+          make_latest: true
+          files: e6b-flight-computer.apk
